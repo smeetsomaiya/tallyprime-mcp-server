@@ -38,7 +38,7 @@ The server communicates with Tally over HTTP on a local port (default: `9000`). 
 
 > **Note:** Avoid the Educational version of TallyPrime. It has date range restrictions that cause incomplete or incorrect data to be returned to the AI.
 
-### 2. Node.js v18+
+### 2. Node.js v20+
 
 Go to [nodejs.org](https://nodejs.org/) and click **Download Node.js (LTS)**. Run the `.msi` installer and click through — all defaults are fine. This installs both Node.js and npm in one go.
 
@@ -48,7 +48,7 @@ Once done, open a fresh Command Prompt and confirm it worked:
 node --version
 ```
 
-It should print `v18.x` or higher.
+It should print `v20.x` or higher. The MCP SDK this server uses (v2) needs Node.js 20 or later.
 
 ---
 
@@ -218,6 +218,17 @@ This starts a Streamable HTTP server on port `3001`. Point your AI client to:
 ```
 http://your-machine-ip:3001/mcp
 ```
+
+The HTTP endpoint is stateless: each request gets a fresh server, so there are no sessions to keep track of. It serves both newer clients (MCP spec 2026-07-28) and older ones (2025 spec revisions) on the same URL.
+
+Optional settings in `.env`:
+
+```env
+PORT=3001        # HTTP port (default 3001)
+HOST=0.0.0.0     # address to listen on (default 0.0.0.0, all interfaces)
+```
+
+Set `HOST=127.0.0.1` if only programs on the same machine should reach the server. On localhost the SDK also turns on DNS rebinding protection automatically.
 
 For cloud-hosted access (so ChatGPT or Codex can reach it), you'll need to either deploy this server to a hosting provider or expose your local port securely using a tunnel tool like [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) or [ngrok](https://ngrok.com/).
 

@@ -1,120 +1,82 @@
 #!/usr/bin/env node
 
-import { randomUUID } from 'node:crypto';
 import dotenv from 'dotenv';
-import express from 'express';
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { McpServer, createMcpHandler, fromJsonSchema } from '@modelcontextprotocol/server';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
+import { createMcpExpressApp } from '@modelcontextprotocol/express';
+import { toNodeHandler } from '@modelcontextprotocol/node';
 import { discoverTools } from './lib/tools.js';
 
-dotenv.config();
+// quiet: dotenv 17+ prints a banner by default, which would corrupt the stdio protocol stream.
+dotenv.config({ quiet: true });
 
-function transformTools(tools) {
-  return tools.map((tool) => {
-    const fn = tool.definition?.function;
-    if (!fn) return null;
-    return { name: fn.name, description: fn.description, inputSchema: fn.parameters };
-  }).filter(Boolean);
+const SERVER_INFO = { name: 'tallyprime-mcp-server', version: '1.0.0' };
+
+function toText(result) {
+  return typeof result === 'string' ? result : JSON.stringify(result, null, 2);
 }
 
-function createMcpServer(tools) {
-  const server = new Server(
-    { name: 'tallyprime-mcp-server', version: '1.0.0' },
-    { capabilities: { tools: {} } }
-  );
+/**
+ * Builds a fresh McpServer with every Tally tool registered.
+ * The same factory serves stdio and HTTP, and both protocol eras
+ * (2025-era clients and 2026-07-28 clients).
+ */
+function createServerFactory(tools) {
+  return () => {
+    const server = new McpServer(SERVER_INFO, { capabilities: { tools: {} } });
 
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: transformTools(tools),
-  }));
+    for (const tool of tools) {
+      const fn = tool.definition?.function;
+      if (!fn) continue;
 
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args = {} } = request.params;
-    const tool = tools.find((t) => t.definition.function.name === name);
-
-    if (!tool) {
-      throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
+      server.registerTool(
+        fn.name,
+        {
+          description: fn.description,
+          // Tool files keep plain JSON Schema; fromJsonSchema lets the SDK validate arguments against it.
+          inputSchema: fromJsonSchema(fn.parameters || { type: 'object', properties: {} }),
+        },
+        async (args) => {
+          const result = await tool.function(args || {});
+          return { content: [{ type: 'text', text: toText(result) }] };
+        }
+      );
     }
 
-    const required = tool.definition?.function?.parameters?.required || [];
-    for (const param of required) {
-      if (!(param in args)) {
-        throw new McpError(ErrorCode.InvalidParams, `Missing required parameter: ${param}`);
-      }
-    }
+    return server;
+  };
+}
 
-    try {
-      const result = await tool.function(args);
-      return {
-        content: [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result, null, 2) }],
-      };
-    } catch (error) {
-      throw new McpError(ErrorCode.InternalError, `Tool error: ${error.message}`);
-    }
+function runStdio(tools) {
+  const handle = serveStdio(createServerFactory(tools), {
+    onerror: (error) => console.error('[MCP] stdio error:', error),
   });
-
-  return server;
+  process.on('SIGINT', async () => {
+    await handle.close();
+    process.exit(0);
+  });
 }
 
-async function runStdio(tools) {
-  const server = createMcpServer(tools);
-  const transport = new StdioServerTransport();
-  process.on('SIGINT', async () => { await server.close(); process.exit(0); });
-  await server.connect(transport);
-}
+function runHttp(tools, port, host) {
+  // createMcpExpressApp adds DNS rebinding protection automatically when bound to localhost.
+  const app = createMcpExpressApp({ host });
 
-async function runHttp(tools, port) {
-  const app = express();
-  app.use(express.json());
+  // Stateless: a fresh server per request. 2026-07-28 clients get the modern path,
+  // 2025-era clients get the SDK's stateless fallback from the same factory.
+  const handler = createMcpHandler(createServerFactory(tools), {
+    onerror: (error) => console.error('[MCP] http error:', error),
+  });
+  const nodeHandler = toNodeHandler(handler);
 
-  // sessionId -> StreamableHTTPServerTransport
-  const transports = new Map();
-
-  async function handleMcp(req, res) {
-    const sessionId = req.headers['mcp-session-id'];
-
-    if (sessionId) {
-      const transport = transports.get(sessionId);
-      if (!transport) {
-        res.status(404).json({ error: 'Session not found' });
-        return;
-      }
-      await transport.handleRequest(req, res, req.body);
-      return;
-    }
-
-    // Only POST can open a new session (initialization request)
-    if (req.method !== 'POST') {
-      res.status(400).json({ error: 'Mcp-Session-Id header required' });
-      return;
-    }
-
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => randomUUID(),
-      onsessioninitialized: (id) => transports.set(id, transport),
-    });
-
-    transport.onclose = () => {
-      if (transport.sessionId) transports.delete(transport.sessionId);
-    };
-
-    const server = createMcpServer(tools);
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
-  }
-
-  app.post('/mcp', handleMcp);
-  app.get('/mcp', handleMcp);
-  app.delete('/mcp', handleMcp);
+  app.all('/mcp', (req, res) => nodeHandler(req, res, req.body));
 
   process.on('SIGINT', async () => {
-    for (const transport of transports.values()) await transport.close().catch(() => {});
+    await handler.close().catch(() => {});
     process.exit(0);
   });
 
-  app.listen(port, () => {
-    console.log(`[MCP] Streamable HTTP server listening on http://0.0.0.0:${port}/mcp`);
+  app.listen(port, host, () => {
+    console.log(`[MCP] Streamable HTTP server listening on http://${host}:${port}/mcp`);
   });
 }
 
@@ -123,10 +85,13 @@ async function run() {
   const args = process.argv.slice(2);
 
   if (args.includes('--http')) {
-    await runHttp(tools, parseInt(process.env.PORT || '3001', 10));
+    runHttp(tools, parseInt(process.env.PORT || '3001', 10), process.env.HOST || '0.0.0.0');
   } else {
-    await runStdio(tools);
+    runStdio(tools);
   }
 }
 
-run().catch(console.error);
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
