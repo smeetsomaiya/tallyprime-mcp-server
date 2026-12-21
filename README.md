@@ -22,6 +22,24 @@ The AI figures out which tool to call, with which parameters, and interprets the
 
 ---
 
+## Quick Install for Claude Desktop (no setup)
+
+The easiest way in. Claude Desktop installs the server with a double-click and runs it for you, so you don't need Node.js, a terminal or any config files.
+
+1. **Turn on Tally's XML server** (one time). See [TallyPrime with XML Server enabled](#1-tallyprime-with-xml-server-enabled) below.
+2. **Download the bundle.** Open the [latest release](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest) and download the file ending in `.mcpb`.
+3. **Install it.** Double-click the `.mcpb` file. Claude Desktop opens an install window. Click **Install**.
+4. **Check the settings.** Claude Desktop shows two fields:
+   - **Tally address:** keep `http://localhost` if Tally runs on this computer. If it runs on another computer on your network, enter that computer's address, like `http://192.168.1.20`.
+   - **Tally port:** keep `9000` unless you changed it in Tally.
+5. **Try it.** Open a new chat and ask *"Is Tally running?"*
+
+To change the address or port later, open Claude Desktop's settings, go to **Extensions**, and open **TallyPrime**.
+
+Using ChatGPT or Codex instead? Jump to [Local Setup: ChatGPT desktop and Codex](#local-setup-chatgpt-desktop-and-codex).
+
+---
+
 ## Prerequisites
 
 ### 1. TallyPrime with XML Server enabled
@@ -124,16 +142,16 @@ TALLY_PORT=9000              # change if you configured a non-default port in Ta
 |----------|:-----------:|:--------------:|
 | Claude Desktop | ✅ | ✅ |
 | Perplexity Desktop | ✅ | ✅ |
-| ChatGPT | | ✅ |
-| Codex | | ✅ |
+| ChatGPT desktop | ✅ | ✅ |
+| Codex | ✅ | ✅ |
 
 **Local setup** means the MCP server runs on the same Windows machine as TallyPrime — no internet required. **Remote / Cloud** means the server is hosted somewhere and accessed over HTTP (see [HTTP Server mode](#http-server-mode) below).
 
 ---
 
-## Local Setup — Claude Desktop
+## Local Setup — Claude Desktop (manual)
 
-This is the recommended setup for most users. Claude Desktop launches the MCP server automatically in the background.
+Most people should use the [Quick Install](#quick-install-for-claude-desktop-no-setup) instead. This manual setup is for developers who want to run the server from a source folder. Claude Desktop launches the MCP server automatically in the background.
 
 ### Step 1 — Find your Node.js path
 
@@ -194,6 +212,42 @@ To confirm everything is working end-to-end, ask Claude:
 > *"Is Tally running?"*
 
 It will call `check_tally_status` and report back. If TallyPrime is open and the XML server is enabled, you'll get a confirmation with Tally's version info.
+
+---
+
+## Local Setup: ChatGPT desktop and Codex
+
+The ChatGPT desktop app and Codex (CLI and IDE extension) don't open `.mcpb` files, but they can run the same server from a folder. They share one config file, so setting it up once covers both.
+
+You need Node.js v20+ for this (see [Prerequisites](#2-nodejs-v20)), because unlike Claude Desktop, these apps don't bring their own.
+
+### Step 1: Get the server files
+
+Either follow [Download & Setup](#download--setup) above, or download the `.mcpb` file from the [latest release](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest), rename it to end in `.zip`, and extract it. The `.mcpb` already includes everything, so you can skip `npm install`.
+
+Note the full path to `mcpServer.js` inside that folder, for example `C:\Users\YourName\Documents\tallyprime-mcp-server\mcpServer.js`.
+
+### Step 2: Add the server
+
+**In the ChatGPT desktop app:** open **Settings**, then **MCP servers**, then **Add server**. Enter the name `tallyprime`, choose **STDIO**, and enter the command `node` with the full path to `mcpServer.js`. Save, then select **Restart**.
+
+**Or edit the config file directly** (this also sets the Tally address and port). Open `config.toml` in the `.codex` folder in your home folder (on Windows, `%USERPROFILE%\.codex\config.toml`; create it if it doesn't exist) and add:
+
+```toml
+[mcp_servers.tallyprime]
+command = "node"
+args = ['C:\Users\YourName\Documents\tallyprime-mcp-server\mcpServer.js']
+
+[mcp_servers.tallyprime.env]
+TALLY_URL = "http://localhost"
+TALLY_PORT = "9000"
+```
+
+Use single quotes around the Windows path, as shown, so the backslashes stay as they are.
+
+### Step 3: Try it
+
+Restart the app, then ask *"Is Tally running?"*
 
 ---
 
@@ -323,6 +377,9 @@ For cloud-hosted access (so ChatGPT or Codex can reach it), you'll need to eithe
 ```
 tallyprime-mcp-server/
 ├── mcpServer.js              # MCP server — stdio (default) and Streamable HTTP (--http)
+├── manifest.json             # MCP Bundle (.mcpb) manifest for Claude Desktop
+├── scripts/
+│   └── build-mcpb.mjs        # npm run bundle: builds dist/*.mcpb
 ├── index.js                  # CLI entry point (node index.js tools)
 ├── lib/
 │   └── tools.js              # Discovers and loads all tool modules
@@ -358,6 +415,27 @@ Use `TALLY_URL` and `TALLY_PORT` from `process.env` — never hardcode the conne
 const tallyURL = process.env.TALLY_URL || 'http://localhost';
 const tallyPort = process.env.TALLY_PORT || '9000';
 ```
+
+---
+
+## Building the .mcpb Bundle
+
+The `.mcpb` file for Claude Desktop is built from this repo:
+
+```bash
+npm install
+npm run bundle
+```
+
+This writes `dist/tallyprime-mcp-server-<version>.mcpb`. The script:
+
+1. Updates `manifest.json` with the version from `package.json` and the tool list from `tools/paths.js`, so the bundle never goes out of date when you add a tool.
+2. Copies only the runtime files into `dist/bundle/` and installs production dependencies there.
+3. Validates the manifest and packs the bundle with the official [`mcpb`](https://github.com/anthropics/mcpb) CLI.
+
+The Tally address and port in Claude Desktop's settings form come from `user_config` in `manifest.json`, and reach the server as `TALLY_URL` and `TALLY_PORT`.
+
+To publish a new version, bump `version` in `package.json`, run `npm run bundle`, and attach the `.mcpb` file to a GitHub Release.
 
 ---
 

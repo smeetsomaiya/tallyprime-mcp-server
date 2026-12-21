@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node mcpServer.js --http",
-    "list-tools": "node index.js tools"
+    "list-tools": "node index.js tools",
+    "bundle": "node scripts/build-mcpb.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "^2.0.3",
@@ -20,5 +21,8 @@
     "node": ">=20.0.0"
   },
   "author": "Smeet Somaiya",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2"
+  }
 }

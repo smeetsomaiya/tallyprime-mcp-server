@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-latest.schema.json",
+  "manifest_version": "0.3",
+  "name": "tallyprime-mcp-server",
+  "display_name": "TallyPrime",
+  "version": "1.0.0",
+  "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company.",
+  "long_description": "Connects Claude to TallyPrime through Tally's built-in XML server. Ask about ledgers, balances, vouchers, receivables, stock ageing, payslips and sales reports in plain English. TallyPrime must be open with its XML server turned on (F1 Help > Settings > Connectivity > Client/Server configuration, TallyPrime acts as Server, port 9000).",
+  "author": {
+    "name": "Smeet Somaiya",
+    "url": "https://github.com/smeetsomaiya"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/smeetsomaiya/tallyprime-mcp-server"
+  },
+  "homepage": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
+  "support": "https://github.com/smeetsomaiya/tallyprime-mcp-server/issues",
+  "license": "MIT",
+  "keywords": [
+    "tally",
+    "tallyprime",
+    "accounting",
+    "india",
+    "gst",
+    "ledger"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "mcpServer.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/mcpServer.js"
+      ],
+      "env": {
+        "TALLY_URL": "${user_config.tally_url}",
+        "TALLY_PORT": "${user_config.tally_port}"
+      }
+    }
+  },
+  "user_config": {
+    "tally_url": {
+      "type": "string",
+      "title": "Tally address",
+      "description": "Where TallyPrime is running. Keep http://localhost if Tally is on this computer, or use the other computer's address, like http://192.168.1.20.",
+      "default": "http://localhost",
+      "required": false
+    },
+    "tally_port": {
+      "type": "number",
+      "title": "Tally port",
+      "description": "The port set in TallyPrime under Connectivity > Client/Server configuration. The default is 9000.",
+      "default": 9000,
+      "min": 1,
+      "max": 65535,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "tools": [
+    {
+      "name": "check_tally_status",
+      "description": "Pings the TallyPrime XML server to verify it is running and reachable. Call this first before any other tool to confirm connectivity. Returns Tally version and server info on success, or a connection error if Tally is not running."
+    },
+    {
+      "name": "check_current_company",
+      "description": "Returns the name of the company currently active in TallyPrime. Call this when you are unsure which company is loaded, or to confirm context before running company-specific queries."
+    },
+    {
+      "name": "get_license_info",
+      "description": "Returns TallyPrime license details including plan type (Silver/Gold/Educational), serial number, account ID, admin email, application path, and data path. Useful for confirming installation details or diagnosing configuration issues."
+    },
+    {
+      "name": "list_companies",
+      "description": "Returns the names of all companies currently available in TallyPrime. Use this to discover valid company names before running any company-specific query. No parameters required."
+    },
+    {
+      "name": "list_ledgers",
+      "description": "Returns all ledgers defined for a company in TallyPrime, including address, MasterID, parent group, and all stored fields, in XML format. Use this to get the full list of ledger accounts for a company before fetching balances or vouchers."
+    },
+    {
+      "name": "list_groups",
+      "description": "Returns all account groups defined in TallyPrime, including each group's name and parent group, in XML format. Groups are the categories that ledgers belong to (e.g. \"Sundry Debtors\", \"Fixed Assets\", \"Sales Accounts\"). Use this to understand the chart-of-accounts hierarchy."
+    },
+    {
+      "name": "list_accounts",
+      "description": "Returns the full chart of accounts (List of Accounts) from TallyPrime as XML, showing all groups and ledgers in their hierarchy. The date range sets the reporting period context but does not filter the list itself. Use YYYYMMDD format for dates (e.g. 20240401)."
+    },
+    {
+      "name": "list_stock_items",
+      "description": "Returns a list of all stock items (inventory items) defined in TallyPrime, including their name, MasterID, and GUID. Use this to discover item names or IDs before fetching stock-specific reports or vouchers."
+    },
+    {
+      "name": "get_ledger",
+      "description": "Returns the master record for a single named ledger from TallyPrime, including address, parent group, opening balance, and all stored fields. Performs an exact name match — the ledger name must match exactly as it appears in Tally."
+    },
+    {
+      "name": "get_ledger_balance",
+      "description": "Returns the balance and details for a named ledger over a given date range from TallyPrime, in XML format. Unlike get_ledger (which returns static master data), this query scopes to a reporting period and is suitable for computing period-specific balances."
+    },
+    {
+      "name": "fetch_bills_receivable",
+      "description": "Returns the Bills Receivable report for a company and date range in XML format. Lists all outstanding customer invoices not yet received/settled, including bill reference, party name, amount, and due date. Use date format DD-MMM-YYYY (e.g. \"01-Apr-2024\")."
+    },
+    {
+      "name": "fetch_sales_report",
+      "description": "Returns all Sales vouchers from TallyPrime's Voucher Register for a given company and date range, in XML format. Equivalent to Gateway of Tally → Display → Account Books → Sales Register. Each voucher includes buyer details, line items, amounts, and tax entries."
+    },
+    {
+      "name": "fetch_sales_group_vouchers",
+      "description": "Returns all vouchers that belong to the \"Sales\" account group in TallyPrime for a given date range, as raw XML. Returns the full accounting voucher view. Prefer fetch_sales_report for a formatted Sales Register; use this when you need raw voucher collection data from the Sales group."
+    },
+    {
+      "name": "fetch_group_vouchers",
+      "description": "Returns all vouchers under the \"Sales Accounts\" account group for a given date range, in XML format. Fetches the full accounting voucher view for every transaction booked under any ledger that belongs to the Sales Accounts group."
+    },
+    {
+      "name": "fetch_vouchers_by_group",
+      "description": "Returns all vouchers whose parent account matches the given group or ledger name (accountGroup), for a given date range, in XML format. Works for any account group — e.g. pass \"Sundry Debtors\" to get all sales-related vouchers, or \"Bank Accounts\" for bank transactions. Group name must match exactly as defined in TallyPrime."
+    },
+    {
+      "name": "fetch_vouchers_by_type",
+      "description": "Returns all vouchers of a specific type for a company and date range, in XML format. Each row includes MasterID, voucher number, and date. Common voucher types: \"Sales\", \"Purchase\", \"Payment\", \"Receipt\", \"Journal\", \"Contra\", \"Attendance\". The voucherType must match exactly as defined in TallyPrime."
+    },
+    {
+      "name": "get_voucher_by_master_id",
+      "description": "Fetches a single voucher from TallyPrime by its internal MasterID, returning all voucher fields in XML. Use this when you have a MasterID from a prior list or collection result. Returns the full accounting entry including ledger entries, amounts, and narration."
+    },
+    {
+      "name": "get_voucher_by_number",
+      "description": "Fetches a single voucher from TallyPrime by its voucher number and date, returning all fields in XML. Use this when you have the voucher number (e.g. \"Sal/001\") from a report output. Date must be in DD-MMM-YYYY format (e.g. \"01-Apr-2024\")."
+    },
+    {
+      "name": "fetch_stock_vouchers_summary",
+      "description": "Returns a summary of all stock vouchers (purchases, sales, journals, etc.) for a specific inventory item by exact name, in XML format. Shows the full movement history of a single stock item across all voucher types."
+    },
+    {
+      "name": "fetch_stock_ageing",
+      "description": "Returns the Stock Ageing Analysis from TallyPrime for a given stock group and date range, in XML format. Shows how long inventory batches have been held, useful for identifying slow-moving or expired stock. The stock group name must match exactly as defined in Tally."
+    },
+    {
+      "name": "get_master_by_id",
+      "description": "Fetches any TallyPrime master record (stock item, ledger, group, cost centre, etc.) by its numeric MasterID, returning all fields in XML. Use this when you have a MasterID from a prior list or collection result and need the complete master record."
+    },
+    {
+      "name": "fetch_payslip",
+      "description": "Exports a payslip PDF for a named employee from TallyPrime's HR/Payroll module for a given pay period. The employee name must match the Cost Centre name exactly as configured in Tally. Returns the raw PDF export response from Tally."
+    },
+    {
+      "name": "export_tally_report_pdf",
+      "description": "Exports any named TallyPrime report as PDF for a given date range, optionally filtered by cost centre (employee). The reportName must be a valid TallyPrime report identifier (e.g. \"Ageing Analysis\", \"SelectiveEmployeePaySlip\"). Returns the raw PDF export response from Tally."
+    },
+    {
+      "name": "create_company",
+      "description": "Creates a new company in TallyPrime by importing a company master record. This is a write operation — use with caution. Requires the company name, financial year start date, and books-from date. Returns Tally's acknowledgement XML on success."
+    }
+  ]
+}
