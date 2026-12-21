@@ -6,6 +6,8 @@
 
 Built by [Smeet Somaiya](https://github.com/smeetsomaiya) · MIT License · Contributions welcome
 
+This is an unofficial, community-built project. It is not made, endorsed or supported by Tally Solutions.
+
 ---
 
 ## What This Is
@@ -39,6 +41,32 @@ The easiest way in. Claude Desktop installs the server with a double-click and r
 To change the address or port later, open Claude Desktop's settings, go to **Extensions**, and open **TallyPrime**.
 
 Using ChatGPT or Codex instead? Jump to [Local Setup: ChatGPT desktop and Codex](#local-setup-chatgpt-desktop-and-codex).
+
+---
+
+## Install as a Claude Code plugin
+
+If you use Claude Code, or Cowork on your own computer, you can install the server as a plugin.
+
+**You need:** Node.js v20 or later with npm (see [Node.js v20+](#2-nodejs-v20) below), and Tally's XML server turned on.
+
+In Claude Code, run:
+
+```
+/plugin marketplace add smeetsomaiya/tallyprime-mcp-server
+/plugin install tallyprime-mcp-server@smeetsomaiya
+```
+
+Claude Code asks for two settings, the same as the Claude Desktop install: **Tally address** (default `http://localhost`) and **Tally port** (default `9000`). To change them later, run `/plugin configure tallyprime-mcp-server@smeetsomaiya`.
+
+Plugins with local servers don't run in regular Claude chat on claude.ai or in the Claude Desktop chat. For Claude Desktop, use the [`.mcpb` install](#quick-install-for-claude-desktop-no-setup) above.
+
+**What the plugin runs and connects to:**
+
+- When you install it, Claude Code installs the npm packages pinned in `package-lock.json` into the plugin folder.
+- It starts one local MCP server, `node mcpServer.js`, over stdio. It doesn't open a network port.
+- The server only sends requests to the TallyPrime XML server at the address and port you set. Nothing else is contacted, and there is no telemetry or analytics.
+- Most tools only read data. `create_company` writes to Tally: it creates a new company.
 
 ---
 
@@ -438,6 +466,15 @@ This writes `dist/tallyprime-mcp-server-<version>.mcpb`. The script:
 The Tally address and port in Claude Desktop's settings form come from `user_config` in `manifest.json`, and reach the server as `TALLY_URL` and `TALLY_PORT`.
 
 To publish a new version, bump `version` in `package.json`, run `npm run bundle`, and attach the `.mcpb` file to a GitHub Release.
+
+## Claude Code plugin files
+
+The plugin is the repo root. Two files make it a plugin:
+
+- `.claude-plugin/plugin.json`: the plugin's name, version and the Tally address and port settings (`userConfig`).
+- `.mcp.json`: starts `node ${CLAUDE_PLUGIN_ROOT}/mcpServer.js` and passes the settings in as `TALLY_URL` and `TALLY_PORT`.
+
+`.claude-plugin/marketplace.json` lists the plugin so people can add this repo as a marketplace. When you release a new version, bump `version` in `.claude-plugin/plugin.json` too, because Claude Code keeps users on the version it says. Check the files with `claude plugin validate .`.
 
 ---
 

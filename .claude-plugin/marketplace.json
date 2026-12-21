@@ -1,0 +1,17 @@
+{
+  "name": "smeetsomaiya",
+  "owner": {
+    "name": "Smeet Somaiya",
+    "url": "https://github.com/smeetsomaiya"
+  },
+  "metadata": {
+    "description": "Smeet Somaiya's open source Claude plugins, starting with the TallyPrime MCP server."
+  },
+  "plugins": [
+    {
+      "name": "tallyprime-mcp-server",
+      "source": "./",
+      "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company."
+    }
+  ]
+}

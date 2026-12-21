@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tallyprime": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcpServer.js"],
+      "env": {
+        "TALLY_URL": "${user_config.tally_url}",
+        "TALLY_PORT": "${user_config.tally_port}"
+      }
+    }
+  }
+}

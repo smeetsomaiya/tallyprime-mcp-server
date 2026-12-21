@@ -1,0 +1,32 @@
+{
+  "name": "tallyprime-mcp-server",
+  "displayName": "TallyPrime MCP Server",
+  "version": "1.0.0",
+  "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company through Tally's built-in XML server. Unofficial, community-built.",
+  "author": {
+    "name": "Smeet Somaiya",
+    "url": "https://github.com/smeetsomaiya"
+  },
+  "homepage": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
+  "repository": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
+  "documentationUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server#readme",
+  "supportUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server/issues",
+  "license": "MIT",
+  "keywords": ["tally", "tallyprime", "accounting", "india", "gst", "ledger"],
+  "userConfig": {
+    "tally_url": {
+      "type": "string",
+      "title": "Tally address",
+      "description": "Where TallyPrime is running. Keep http://localhost if Tally is on this computer, or use the other computer's address, like http://192.168.1.20.",
+      "default": "http://localhost"
+    },
+    "tally_port": {
+      "type": "number",
+      "title": "Tally port",
+      "description": "The port set in TallyPrime under Connectivity > Client/Server configuration. The default is 9000.",
+      "default": 9000,
+      "min": 1,
+      "max": 65535
+    }
+  }
+}
