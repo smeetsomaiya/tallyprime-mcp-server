@@ -1,5 +1,7 @@
 # TallyPrime MCP Server
 
+[![Downloads](https://img.shields.io/github/downloads/smeetsomaiya/tallyprime-mcp-server/total?label=downloads)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases) [![Latest release](https://img.shields.io/github/v/release/smeetsomaiya/tallyprime-mcp-server)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest)
+
 > Connect Claude, ChatGPT, Codex, Perplexity, and any MCP-compatible AI directly to a live TallyPrime instance. Query ledgers, pull vouchers, run reports, and interrogate your books in plain English — no exports, no copy-paste.
 
 Built by [Smeet Somaiya](https://github.com/smeetsomaiya) · MIT License · Contributions welcome
