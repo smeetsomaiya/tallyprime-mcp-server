@@ -11,6 +11,7 @@
   "repository": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
   "documentationUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server#readme",
   "supportUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server/issues",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["tally", "tallyprime", "accounting", "india", "gst", "ledger"],
   "userConfig": {
