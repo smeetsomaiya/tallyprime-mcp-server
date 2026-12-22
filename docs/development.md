@@ -82,10 +82,50 @@ Check the files with `claude plugin validate .`.
 
 ---
 
-## Release checklist
+## Checks
 
-1. Bump the version in `package.json` and `.claude-plugin/plugin.json` (Claude Code keeps users on the version it says). The server reads its own version from `package.json`.
-2. Run `npm run bundle`. It copies the version into `manifest.json`.
-3. Commit and tag the release (for example `v1.1.0`).
-4. Run `npm publish` so `npx` users get the new version. The `files` list in `package.json` decides what goes into the npm package.
-5. Create a GitHub Release and attach the `.mcpb` from `dist/`.
+`npm test` starts the server and checks that it lists every tool in `tools/paths.js`. Tally doesn't need to be running.
+
+Every push and pull request runs [`.github/workflows/release.yml`](../.github/workflows/release.yml), which checks that:
+
+- the versions in `manifest.json` and `.claude-plugin/plugin.json` match `package.json`
+- the server starts and lists every tool
+- the npm package works on its own, with only the files in the `files` list
+- the `.mcpb` bundle builds
+
+---
+
+## Releasing
+
+`package.json` holds the version. A push to `main` with a version that isn't on npm yet releases it.
+
+1. Bump the version. This also updates `manifest.json` and `.claude-plugin/plugin.json`, then commits:
+   ```
+   npm version patch     # 1.1.0 -> 1.1.1, for fixes
+   npm version minor     # 1.1.0 -> 1.2.0, for new tools or features
+   ```
+2. Push to `main`: `git push origin main`.
+
+The workflow then:
+
+1. Runs the checks above.
+2. Publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), with provenance, so there's no npm token to keep.
+3. Builds the `.mcpb` and creates the GitHub Release `vX.Y.Z` with the bundle attached and the commits since the last release as notes. You can edit the notes on GitHub afterwards.
+
+Claude Code plugin users get the new version from `main` straight away.
+
+A push that doesn't change the version only runs the checks. If a release fails partway, fix the cause and run the workflow again from the Actions tab (**Run workflow**): it skips whatever already went out.
+
+`npm version` creates a local tag too. You don't need to push it, since the workflow creates the tag on GitHub.
+
+### One-time npm setup
+
+On [npmjs.com](https://www.npmjs.com/package/tallyprime-mcp-server/access), under the package's **Settings**, add a **Trusted Publisher** for GitHub Actions:
+
+- Organization or user: `smeetsomaiya`
+- Repository: `tallyprime-mcp-server`
+- Workflow filename: `release.yml`
+- Environment name: leave empty
+- Allowed actions: tick **npm publish**. With only **npm stage publish**, each release waits on npmjs.com until you approve it with 2FA, and the workflow's `npm publish` step fails.
+
+npm expires a new trusted publisher if nothing publishes through it within 2 days, so add it shortly before the next release.

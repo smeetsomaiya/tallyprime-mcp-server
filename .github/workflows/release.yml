@@ -1,0 +1,139 @@
+# Checks every push and pull request. On main, it also releases when the
+# version in package.json is new: publishes to npm, builds the .mcpb and
+# creates the GitHub Release with the .mcpb attached.
+#
+# To release: run `npm version patch` (or minor/major), then push to main.
+# A push that doesn't change the version only runs the checks.
+#
+# npm publishes through trusted publishing (OIDC), so there's no npm token.
+# On npmjs.com the trusted publisher must name this file: release.yml
+name: CI and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Versions match package.json
+        run: node scripts/sync-version.mjs --check
+
+      - name: Server starts and lists every tool
+        run: npm test
+
+      - name: npm package works on its own
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/pkg"
+          tar -xzf "$RUNNER_TEMP"/tallyprime-mcp-server-*.tgz -C "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP/pkg/package"
+          npm install --omit=dev --ignore-scripts --no-audit --no-fund
+          node "$GITHUB_WORKSPACE/scripts/smoke-test.mjs" "$RUNNER_TEMP/pkg/package/mcpServer.js"
+
+      - name: .mcpb bundle builds
+        run: npm run bundle
+
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write # create the tag and GitHub Release
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # tags and history for the release notes
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Is this version new?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version > /dev/null 2>&1; then
+            echo "npm=done" >> "$GITHUB_OUTPUT"
+            echo "$name@$version is already on npm."
+          else
+            echo "npm=todo" >> "$GITHUB_OUTPUT"
+            echo "$name@$version is not on npm yet."
+          fi
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "github=done" >> "$GITHUB_OUTPUT"
+            echo "GitHub Release v$version already exists."
+          else
+            echo "github=todo" >> "$GITHUB_OUTPUT"
+            echo "GitHub Release v$version doesn't exist yet."
+          fi
+
+      - name: Install
+        if: steps.version.outputs.npm == 'todo' || steps.version.outputs.github == 'todo'
+        run: npm ci
+
+      - name: Publish to npm
+        if: steps.version.outputs.npm == 'todo'
+        run: |
+          # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+          npm install -g npm@^11.5.1
+          npm publish --provenance --access public
+
+      - name: Build the .mcpb
+        if: steps.version.outputs.github == 'todo'
+        run: npm run bundle
+
+      - name: Create the GitHub Release
+        if: steps.version.outputs.github == 'todo'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          previous=$(git tag --list 'v*' --sort=-v:refname | grep -vx "v$VERSION" | head -n 1 || true)
+          {
+            echo "## Install"
+            echo
+            echo "- **Claude Desktop (no setup):** download **tallyprime-mcp-server-$VERSION.mcpb** below and double-click it."
+            echo "- **Any MCP client, with Node.js 20+:** \`npx -y tallyprime-mcp-server\`"
+            echo "- **Claude Code:** \`/plugin marketplace add smeetsomaiya/tallyprime-mcp-server\`, then \`/plugin install tallyprime-mcp-server@smeetsomaiya\`."
+            echo
+            echo "## What's changed"
+            echo
+            if [ -n "$previous" ]; then
+              git log --no-merges --pretty='- %s' "$previous..HEAD"
+              echo
+              echo "**Full changelog:** https://github.com/$GITHUB_REPOSITORY/compare/$previous...v$VERSION"
+            else
+              git log --no-merges --pretty='- %s' -n 20
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "dist/tallyprime-mcp-server-$VERSION.mcpb" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"

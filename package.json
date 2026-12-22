@@ -39,7 +39,9 @@
   "scripts": {
     "start": "node mcpServer.js --http",
     "list-tools": "node index.js tools",
-    "bundle": "node scripts/build-mcpb.mjs"
+    "test": "node scripts/smoke-test.mjs",
+    "bundle": "node scripts/build-mcpb.mjs",
+    "version": "node scripts/sync-version.mjs && git add manifest.json .claude-plugin/plugin.json"
   },
   "engines": {
     "node": ">=20.0.0"
