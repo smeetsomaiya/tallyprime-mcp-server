@@ -1,13 +1,48 @@
 {
   "name": "tallyprime-mcp-server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server that connects Claude and other AI clients to TallyPrime accounting software via its XML API",
-  "main": "index.js",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "tally",
+    "tallyprime",
+    "tally-prime",
+    "accounting",
+    "india",
+    "gst",
+    "claude"
+  ],
+  "homepage": "https://github.com/smeetsomaiya/tallyprime-mcp-server#readme",
+  "bugs": {
+    "url": "https://github.com/smeetsomaiya/tallyprime-mcp-server/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smeetsomaiya/tallyprime-mcp-server.git"
+  },
+  "license": "MIT",
+  "author": "Smeet Somaiya",
   "type": "module",
+  "bin": {
+    "tallyprime-mcp-server": "mcpServer.js"
+  },
+  "files": [
+    "mcpServer.js",
+    "lib/",
+    "tools/",
+    "!tools/tallyprime/tally-xml/company.js",
+    "!tools/tallyprime/tally-xml/ledger-vouchers-copy-2.js",
+    "!tools/tallyprime/tally-xml/payslip-copy.js"
+  ],
   "scripts": {
     "start": "node mcpServer.js --http",
     "list-tools": "node index.js tools",
     "bundle": "node scripts/build-mcpb.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "^2.0.3",
@@ -17,11 +52,6 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0"
   },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "author": "Smeet Somaiya",
-  "license": "MIT",
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2"
   }

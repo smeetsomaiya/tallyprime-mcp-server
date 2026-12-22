@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readFileSync } from 'node:fs';
 import dotenv from 'dotenv';
 import { McpServer, createMcpHandler, fromJsonSchema } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
@@ -10,7 +11,8 @@ import { discoverTools } from './lib/tools.js';
 // quiet: dotenv 17+ prints a banner by default, which would corrupt the stdio protocol stream.
 dotenv.config({ quiet: true });
 
-const SERVER_INFO = { name: 'tallyprime-mcp-server', version: '1.0.0' };
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const SERVER_INFO = { name: 'tallyprime-mcp-server', version };
 
 function toText(result) {
   return typeof result === 'string' ? result : JSON.stringify(result, null, 2);

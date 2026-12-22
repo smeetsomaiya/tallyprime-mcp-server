@@ -44,6 +44,35 @@ Using ChatGPT or Codex instead? Jump to [Local Setup: ChatGPT desktop and Codex]
 
 ---
 
+## Run with npx (any MCP client)
+
+If you have Node.js v20 or later, you can run the server straight from npm, with no download or install step:
+
+```
+npx -y tallyprime-mcp-server
+```
+
+To use it in Claude Desktop this way, add this to your Claude Desktop config (Settings > Developer > Edit Config), then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "tallyprime": {
+      "command": "npx",
+      "args": ["-y", "tallyprime-mcp-server"],
+      "env": {
+        "TALLY_URL": "http://localhost",
+        "TALLY_PORT": "9000"
+      }
+    }
+  }
+}
+```
+
+Other MCP clients take the same command (`npx`) and arguments (`-y tallyprime-mcp-server`). If Claude Desktop on Windows can't find `npx`, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "tallyprime-mcp-server"]`.
+
+---
+
 ## Install as a Claude Code plugin
 
 If you use Claude Code, or Cowork on your own computer, you can install the server as a plugin.
