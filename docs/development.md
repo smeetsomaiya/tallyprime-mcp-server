@@ -99,7 +99,7 @@ Every push and pull request runs [`.github/workflows/release.yml`](../.github/wo
 
 `package.json` holds the version. A push to `main` with a version that isn't on npm yet releases it.
 
-1. Bump the version. This also updates `manifest.json` and `.claude-plugin/plugin.json`, then commits:
+1. Bump the version. This also updates `manifest.json`, `.claude-plugin/plugin.json` and `server.json`, then commits:
    ```
    npm version patch     # 1.1.0 -> 1.1.1, for fixes
    npm version minor     # 1.1.0 -> 1.2.0, for new tools or features
@@ -111,6 +111,7 @@ The workflow then:
 1. Runs the checks above.
 2. Publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers), with provenance, so there's no npm token to keep.
 3. Builds the `.mcpb` and creates the GitHub Release `vX.Y.Z` with the bundle attached and the commits since the last release as notes. You can edit the notes on GitHub afterwards.
+4. Updates the server's listing in the [official MCP Registry](https://registry.modelcontextprotocol.io), using `server.json`.
 
 Claude Code plugin users get the new version from `main` straight away.
 

@@ -1,6 +1,7 @@
 {
   "name": "tallyprime-mcp-server",
   "version": "1.1.1",
+  "mcpName": "io.github.smeetsomaiya/tallyprime-mcp-server",
   "description": "MCP server that connects Claude and other AI clients to TallyPrime accounting software via its XML API",
   "keywords": [
     "mcp",
@@ -41,7 +42,7 @@
     "list-tools": "node index.js tools",
     "test": "node scripts/smoke-test.mjs",
     "bundle": "node scripts/build-mcpb.mjs",
-    "version": "node scripts/sync-version.mjs && git add manifest.json .claude-plugin/plugin.json"
+    "version": "node scripts/sync-version.mjs && git add manifest.json .claude-plugin/plugin.json server.json"
   },
   "engines": {
     "node": ">=20.0.0"

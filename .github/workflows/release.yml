@@ -1,6 +1,7 @@
 # Checks every push and pull request. On main, it also releases when the
 # version in package.json is new: publishes to npm, builds the .mcpb and
-# creates the GitHub Release with the .mcpb attached.
+# creates the GitHub Release with the .mcpb attached, then updates the
+# server's listing in the official MCP Registry.
 #
 # To release: run `npm version patch` (or minor/major), then push to main.
 # A push that doesn't change the version only runs the checks.
@@ -59,7 +60,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write # create the tag and GitHub Release
-      id-token: write # npm trusted publishing
+      id-token: write # npm trusted publishing and MCP Registry login
     steps:
       - uses: actions/checkout@v6
         with:
@@ -137,3 +138,48 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "v$VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
+
+      # Last, with its own check, so a registry problem never holds up a release
+      # and a rerun tries again. Signs in through OIDC, so no secret is needed.
+      - name: Publish to the MCP Registry
+        timeout-minutes: 15
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          # To upgrade, change both. The checksum is in the release's checksums.txt.
+          PUBLISHER_VERSION: v1.8.28
+          PUBLISHER_SHA256: 8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943
+        run: |
+          package=$(node -p "require('./package.json').name")
+          server=$(node -p "require('./server.json').name")
+          status=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            "https://registry.modelcontextprotocol.io/v0.1/servers/${server/\//%2F}/versions/$VERSION")
+          if [ "$status" = 200 ]; then
+            echo "$server $VERSION is already in the MCP Registry."
+            exit 0
+          elif [ "$status" != 404 ]; then
+            echo "::error::The MCP Registry answered $status. Run this workflow again later."
+            exit 1
+          fi
+
+          # npm can take a few minutes to serve a new version, and the registry checks it there.
+          for attempt in $(seq 40); do
+            npm view "$package@$VERSION" version --prefer-online > /dev/null 2>&1 && break
+            if [ "$attempt" = 40 ]; then
+              echo "::error::npm still isn't serving $package@$VERSION. Run this workflow again later."
+              exit 1
+            fi
+            sleep 15
+          done
+          if [ "$(npm view "$package@$VERSION" mcpName --prefer-online)" != "$server" ]; then
+            echo "$package@$VERSION on npm has no matching mcpName, so it can't be listed. The next version will be."
+            exit 0
+          fi
+
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum --check
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish

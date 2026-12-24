@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.smeetsomaiya/tallyprime-mcp-server",
+  "title": "Tally Prime",
+  "description": "Let AI assistants read your TallyPrime books: ledgers, vouchers, stock, receivables and reports.",
+  "repository": {
+    "url": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
+    "source": "github"
+  },
+  "version": "1.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tallyprime-mcp-server",
+      "version": "1.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TALLY_URL",
+          "description": "Address of the computer running TallyPrime, without the port.",
+          "default": "http://localhost",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "TALLY_PORT",
+          "description": "Port that TallyPrime listens on.",
+          "default": "9000",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
