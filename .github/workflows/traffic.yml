@@ -1,3 +1,9 @@
+# Saves GitHub traffic, stars and download counts to the traffic-data branch
+# every day, because GitHub deletes traffic stats after 14 days. Each saved file
+# is signed, so anyone can check it came from this workflow.
+#
+# Needs the TRAFFIC_ACTION_TOKEN secret: a fine-grained token for this repo
+# with "Administration: Read-only". The built-in token can't read traffic.
 name: Record Repository Traffic
 
 on:
@@ -5,11 +11,62 @@ on:
     - cron: '0 23 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write # push to the traffic-data branch
+  id-token: write # sign the files
+  attestations: write # store the signatures
+
+concurrency:
+  group: traffic
+  cancel-in-progress: false
+
 jobs:
   track-traffic:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Run GitHub Repo Stats
-        uses: jgehrcke/github-repo-stats@v1.4.2
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
         with:
-          ghtoken: ${{ secrets.TRAFFIC_ACTION_TOKEN }}
+          node-version: 22
+
+      - name: Get the saved stats
+        run: |
+          status=0
+          git ls-remote --exit-code --heads origin traffic-data > /dev/null || status=$?
+          if [ "$status" = 0 ]; then
+            git fetch --depth 1 origin traffic-data:refs/remotes/origin/traffic-data
+            git worktree add -B traffic-data traffic-data origin/traffic-data
+          elif [ "$status" = 2 ]; then
+            git worktree add --orphan -b traffic-data traffic-data
+          else
+            exit "$status"
+          fi
+
+      - name: Add the latest stats
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_ACTION_TOKEN }}
+        run: node scripts/record-traffic.mjs traffic-data
+
+      - name: Save
+        working-directory: traffic-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Traffic stats for $(date -u +%F)" \
+              -m "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            git push origin HEAD:traffic-data
+          fi
+
+      # After saving, so a signing problem never costs a day of data.
+      - name: Sign the saved files
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            traffic-data/*.csv
+            traffic-data/README.md

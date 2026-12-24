@@ -129,3 +129,13 @@ On [npmjs.com](https://www.npmjs.com/package/tallyprime-mcp-server/access), unde
 - Allowed actions: tick **npm publish**. With only **npm stage publish**, each release waits on npmjs.com until you approve it with 2FA, and the workflow's `npm publish` step fails.
 
 npm expires a new trusted publisher if nothing publishes through it within 2 days, so add it shortly before the next release.
+
+---
+
+## Traffic stats
+
+GitHub deletes traffic stats after 14 days, so [`.github/workflows/traffic.yml`](../.github/workflows/traffic.yml) saves them every day, along with stars, release downloads and npm downloads, to CSV files on the [`traffic-data`](https://github.com/smeetsomaiya/tallyprime-mcp-server/tree/traffic-data) branch. Each run saves all 14 days, so daily views and clones survive a failed run as long as you fix it within two weeks. The files are signed with GitHub attestations; that branch's README shows how to verify them. Don't edit the branch by hand, or the signatures stop matching.
+
+It needs a repository secret called `TRAFFIC_ACTION_TOKEN`: a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only this repository and one permission, **Administration: Read-only**. If the workflow fails with a 401, the token has expired: create a new one and update the secret.
+
+GitHub turns off scheduled workflows in public repositories after 60 days without activity. If that happens, turn it back on from the Actions tab.
