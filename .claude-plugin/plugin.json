@@ -1,7 +1,7 @@
 {
   "name": "tallyprime-mcp-server",
   "displayName": "TallyPrime MCP Server",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company through Tally's built-in XML server. Unofficial, community-built.",
   "author": {
     "name": "Smeet Somaiya",

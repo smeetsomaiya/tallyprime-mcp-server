@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "tallyprime-mcp-server",
   "display_name": "TallyPrime",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company.",
   "long_description": "Connects Claude to TallyPrime through Tally's built-in XML server. Ask about ledgers, balances, vouchers, receivables, stock ageing, payslips and sales reports in plain English. TallyPrime must be open with its XML server turned on (F1 Help > Settings > Connectivity > Client/Server configuration, TallyPrime acts as Server, port 9000).",
   "author": {
