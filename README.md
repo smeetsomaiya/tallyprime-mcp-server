@@ -1,6 +1,6 @@
 # Usage stats for [smeetsomaiya/tallyprime-mcp-server](https://github.com/smeetsomaiya/tallyprime-mcp-server)
 
-Collected daily from GitHub and npm by a [public workflow](https://github.com/smeetsomaiya/tallyprime-mcp-server/actions/workflows/traffic.yml). Last updated 2026-12-24 (UTC). Don't edit these files by hand.
+Collected daily from GitHub and npm by a [public workflow](https://github.com/smeetsomaiya/tallyprime-mcp-server/actions/workflows/traffic.yml). Last updated 2026-12-25 (UTC). Don't edit these files by hand.
 
 | | Count |
 |---|---:|
@@ -10,7 +10,7 @@ Collected daily from GitHub and npm by a [public workflow](https://github.com/sm
 | Unique cloners, last 14 days | 80 |
 | Stars | 2 |
 | Forks | 0 |
-| Release file downloads, all time | 5 |
+| Release file downloads, all time | 6 |
 | npm downloads recorded | 360 |
 
 Clones and npm downloads include automated traffic such as bots, mirrors and CI.
