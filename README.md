@@ -1,17 +1,17 @@
 # Usage stats for [smeetsomaiya/tallyprime-mcp-server](https://github.com/smeetsomaiya/tallyprime-mcp-server)
 
-Collected daily from GitHub and npm by a [public workflow](https://github.com/smeetsomaiya/tallyprime-mcp-server/actions/workflows/traffic.yml). Last updated 2026-12-29 (UTC). Don't edit these files by hand.
+Collected daily from GitHub and npm by a [public workflow](https://github.com/smeetsomaiya/tallyprime-mcp-server/actions/workflows/traffic.yml). Last updated 2026-12-30 (UTC). Don't edit these files by hand.
 
 | | Count |
 |---|---:|
-| Views, last 14 days | 105 |
-| Unique visitors, last 14 days | 25 |
-| Clones, last 14 days | 256 |
-| Unique cloners, last 14 days | 134 |
+| Views, last 14 days | 123 |
+| Unique visitors, last 14 days | 30 |
+| Clones, last 14 days | 294 |
+| Unique cloners, last 14 days | 152 |
 | Stars | 2 |
 | Forks | 0 |
-| Release file downloads, all time | 18 |
-| npm downloads recorded | 919 |
+| Release file downloads, all time | 19 |
+| npm downloads recorded | 944 |
 
 Clones and npm downloads include automated traffic such as bots, mirrors and CI.
 
@@ -19,7 +19,7 @@ Clones and npm downloads include automated traffic such as bots, mirrors and CI.
 
 | Month | Views | Clones |
 |---|---:|---:|
-| 2026-12 | 108 | 272 |
+| 2026-12 | 126 | 313 |
 
 - `views.csv` and `clones.csv`: one row per day (UTC). `uniques` is per day, so adding days together counts returning visitors more than once.
 - `totals-14d.csv`: a daily snapshot of the four totals on GitHub's Traffic page, including unique visitors and unique cloners over the previous 14 days.
