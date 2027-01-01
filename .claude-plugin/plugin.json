@@ -1,13 +1,13 @@
 {
   "name": "tallyprime-mcp-server",
-  "displayName": "TallyPrime MCP Server",
+  "displayName": "TallyPrime MCP",
   "version": "1.1.2",
   "description": "Query ledgers, vouchers, stock and reports from a live TallyPrime company through Tally's built-in XML server. Unofficial, community-built.",
   "author": {
     "name": "Smeet Somaiya",
     "url": "https://github.com/smeetsomaiya"
   },
-  "homepage": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
+  "homepage": "https://tallyprimemcp.com",
   "repository": "https://github.com/smeetsomaiya/tallyprime-mcp-server",
   "documentationUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server#readme",
   "supportUrl": "https://github.com/smeetsomaiya/tallyprime-mcp-server/issues",

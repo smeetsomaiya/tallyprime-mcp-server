@@ -1,6 +1,8 @@
-# TallyPrime MCP Server
+# TallyPrime MCP
 
-[![Downloads](https://img.shields.io/github/downloads/smeetsomaiya/tallyprime-mcp-server/total?label=downloads)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases) [![Latest release](https://img.shields.io/github/v/release/smeetsomaiya/tallyprime-mcp-server)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/smeetsomaiya/tallyprime-mcp-server/total?label=downloads)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases) [![npm downloads](https://img.shields.io/npm/d18m/tallyprime-mcp-server?label=npm%20downloads)](https://www.npmjs.com/package/tallyprime-mcp-server) [![Latest release](https://img.shields.io/github/v/release/smeetsomaiya/tallyprime-mcp-server)](https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest)
+
+**Website:** [tallyprimemcp.com](https://tallyprimemcp.com)
 
 Ask Claude, ChatGPT or Codex about your live TallyPrime books in plain English. Query ledgers, pull vouchers and run reports, with no exports and no copy-paste.
 
@@ -15,7 +17,7 @@ Built by [Smeet Somaiya](https://github.com/smeetsomaiya) · MIT License
 - *"What is the closing balance of my Sundry Debtors ledger for FY 2024-25?"*
 - *"Show me all sales vouchers for April where the amount exceeds ₹1 lakh."*
 - *"Which bills are still outstanding from customers?"*
-- *"Fetch the payslip for Rahul Sharma for March 2025."*
+- *"Which customers have bills overdue by more than 90 days, and how much in total?"*
 - *"Which companies are currently loaded in Tally?"*
 
 The AI picks the right tool, fills in the details and explains Tally's answer for you.
@@ -26,7 +28,7 @@ The AI picks the right tool, fills in the details and explains Tally's answer fo
 
 ## Before you start: turn on Tally's XML server
 
-This is a one-time setting in TallyPrime. It lets programs on your computer (or your office network) read your company data.
+You only need to switch on one setting in Tally, once. It lets TallyPrime MCP connect to Tally, on this computer or another one on your office network.
 
 1. Open TallyPrime and press **F1** (Help), then **Settings**.
 2. Go to **Connectivity**, then **Client/Server configuration**.
@@ -130,7 +132,7 @@ Still stuck? [Open an issue](https://github.com/smeetsomaiya/tallyprime-mcp-serv
 - The server runs on your own computer and only talks to TallyPrime at the address and port you set.
 - Nothing else is contacted. There is no telemetry or analytics.
 - Your question and Tally's answer go to the AI app you use, the same as anything else you type there.
-- Almost every tool only reads data. `create_company` is the one tool that writes: it creates a new company in Tally.
+- Never changes your existing entries. One optional tool, `create_company`, can add a new company.
 
 ---
 
