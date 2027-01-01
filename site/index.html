@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WKLQKY93WV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-WKLQKY93WV');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Claude or ChatGPT about your Tally books | TallyPrime MCP</title>
+<meta name="description" content="Ask Claude, ChatGPT or Codex about your live TallyPrime books in plain English. Free, open source, and runs on your own computer.">
+<link rel="canonical" href="https://tallyprimemcp.com/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tallyprimemcp.com/">
+<meta property="og:title" content="Ask Claude or ChatGPT about your TallyPrime books">
+<meta property="og:description" content="Ledgers, vouchers, stock, unpaid bills and reports, in plain English. Free and open source.">
+<meta property="og:image" content="https://tallyprimemcp.com/icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f8faf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1a18" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    color-scheme: light dark;
+    --teal: #0f5c54;
+    --yellow: #f5b43c;
+    --red: #d4614a;
+    --bg: #f8faf9;
+    --panel: #ffffff;
+    --text: #17302d;
+    --muted: #4b625f;
+    --live: #16a34a; --line: #d9e5e2;
+    --tint: #e3efec;
+    --cell: 5.6667rem; /* grid square: 12 of them span the page width */
+    --link: #0f5c54;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1a18;
+      --panel: #132725;
+      --text: #e8f1ef;
+      --muted: #a9bfbb;
+      --live: #4ade80; --line: #223b37;
+      --link: #86d6c9;
+      --tint: #1d3a36;
+    }
+  }
+  *, ::before, ::after { box-sizing: border-box; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 2rem; }
+  h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: clamp(2.125rem, 5.6vw, 3.75rem); line-height: 1.08; letter-spacing: -0.03em; max-width: 50rem; margin: 1.25rem auto 1rem; }
+  /* Type scale: section heading, then title, then a smaller muted line */
+  h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); font-weight: 750; line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 1.75rem; }
+  h3, .title { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--text); margin: 0; }
+  .title { display: block; }
+  .sub { display: block; margin-top: .25rem; font-size: .9063rem; font-weight: 400; line-height: 1.45; color: var(--muted); }
+  .icon.tile { width: 2.75rem; height: 2.75rem; padding: .625rem; border-radius: 10px; background: var(--tint); color: var(--link); }
+  p { margin: 0 0 1rem; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+  /* Thin rails and rules carry the grid from the first screen down the page */
+  .rails { padding: 0; border: solid var(--line); border-width: 0 1px; }
+  section { position: relative; padding: 5.5rem 2rem 4.5rem; }
+  section + section { border-top: 1px solid var(--line); }
+  section::before, section::after, .ring { content: ""; position: absolute; top: -6px; width: 11px; height: 11px; border: 3px solid var(--yellow); border-radius: 50%; background: var(--bg); }
+  section::before { left: -6px; }
+  section::after { right: -6px; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  code { font: .9em/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .icon { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .note { color: var(--muted); font-size: .9375rem; }
+
+  /* First screen */
+  header { min-height: 88vh; min-height: 88svh; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+  .nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; padding-bottom: 1rem; }
+  .nav a { color: var(--text); text-decoration: none; font-size: .9688rem; }
+  .nav nav a:hover { color: var(--link); text-decoration: underline; }
+  .nav nav { display: flex; gap: 2rem; }
+  .brand { display: flex; align-items: center; gap: .7rem; font-weight: 650; }
+  .brand img { display: block; }
+  .code { display: flex; gap: .5rem; }
+  .github { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); padding: .35rem .85rem .35rem .6rem; font-weight: 600; }
+  .github:hover { border-color: var(--link); }
+  .github svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .hero { position: relative; flex: 1; display: grid; place-items: center; border-top: 1px solid var(--line); padding: 2.25rem 1.25rem 1rem; text-align: center; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    background-position: calc(50% + var(--cell) / 2) 0;
+    -webkit-mask-image: radial-gradient(ellipse 30rem 24rem at center, transparent 60%, #000 120%);
+    mask-image: radial-gradient(ellipse 30rem 24rem at center, transparent 60%, #000 120%);
+  }
+  .hero > div { position: relative; width: 100%; }
+  .hero .ring { top: calc(var(--cell) - 5px); left: calc(50% - var(--cell) * 5 - 5px); }
+  .hero .ring + .ring { left: calc(50% + var(--cell) * 5 - 5px); }
+  h1 em { font-style: normal; color: var(--link); }
+  .pill { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); padding: .2rem .9rem; font-size: .9063rem; font-weight: 600; margin: 0; }
+  .lead { font-size: 1.1875rem; line-height: 1.5; max-width: 34rem; margin: 0 auto; color: var(--muted); text-wrap: balance; }
+  h2:has(+ .what) { margin-bottom: .6rem; }
+  .what { margin: 0 0 1.75rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 1.6rem; }
+  .button { background: var(--yellow); border: 1px solid transparent; color: #17302d; font-weight: 650; line-height: 1.4; padding: .7rem 1.25rem; border-radius: 10px; text-decoration: none; }
+  .button:hover { background: #ffc658; }
+  #install-btn { display: inline-flex; align-items: center; gap: .6rem; }
+  .button .count:not([hidden]) { display: inline-flex; align-items: center; gap: .2rem; background: rgb(255 255 255 / .5); border-radius: 99px; padding: .1rem .6rem .1rem .4rem; margin-right: -.35rem; font-size: .9063rem; }
+  .button .count .icon { width: 1rem; height: 1rem; stroke-width: 2.25; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .button.plain { background: var(--panel); border-color: var(--line); color: var(--text); }
+  .button.plain { display: inline-flex; align-items: center; gap: .5rem; }
+  .button.plain svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+  .button.plain:hover { border-color: var(--link); }
+
+  .dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+  .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--live); opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .dot::after { animation: pulse 2.4s ease-out infinite; } }
+  @keyframes pulse { from { transform: scale(1); opacity: .55; } 75%, to { transform: scale(2.8); opacity: 0; } }
+  /* A made-up chat */
+  .chat { max-width: 48rem; margin: 2.1rem auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 48px -20px rgb(15 92 84 / .28); text-align: left; line-height: 1.4; }
+  .slides { position: relative; width: 0; min-width: 100%; overflow: hidden; border-radius: 22px 22px 0 0; }
+  .track { display: flex; }
+  .slide { flex: 0 0 100%; min-width: 0; padding: 1.75rem; display: grid; gap: 1.35rem; align-content: space-between; }
+  .chat p { margin: 0; }
+  .chat .you { justify-self: end; max-width: 88%; background: var(--teal); color: #fff; border-radius: 18px 18px 5px 18px; padding: .8rem 1.2rem; }
+  .chat .reply { display: flex; align-items: center; gap: .75rem; color: var(--muted); }
+  .chat .reply .icon { color: var(--link); }
+  /* Steps share one spot, so the box never changes size. --at is when each appears. With reduced motion, only the first example and its first step show. */
+  .doing { display: grid; }
+  .doing span { grid-area: 1 / 1; align-self: center; }
+  .doing span + span { opacity: 0; }
+  .spin { display: none; flex: none; width: 1.25rem; height: 1.25rem; margin: .125rem; border: 2.5px solid var(--tint); border-top-color: var(--link); border-radius: 50%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .chat .reply .icon { display: none; }
+    .spin { display: block; animation: spin .9s linear infinite; }
+    .track { animation: slide 24.3s ease-in-out infinite; }
+    .doing span { opacity: 0; animation: step 48.6s ease-in-out var(--at) infinite; }
+    .doing .last { animation-name: last; }
+    .slides:focus-visible * { animation-play-state: paused; }
+    @media (hover: hover) { .chat:hover .track, .chat:hover .track * { animation-play-state: paused; } }
+  }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  @keyframes slide { 0%, 30.864% { transform: none; } 33.333%, 64.198% { transform: translateX(-100%); } 66.667%, 97.531% { transform: translateX(-200%); } 100% { transform: translateX(-300%); } }
+  @keyframes step { 0% { opacity: 0; transform: translateY(5px); } 0.617%, 4.115% { opacity: 1; transform: none; } 4.733%, 100% { opacity: 0; transform: translateY(-5px); } }
+  /* The third step stays until its slide has left */
+  @keyframes last { 0% { opacity: 0; transform: translateY(5px); } 0.617%, 6.173% { opacity: 1; transform: none; } 6.276%, 100% { opacity: 0; transform: none; } }
+  /* The dot is drawn inside a larger button, so it's easy to tap. Without scripts the buttons stay invisible. */
+  .dots { display: flex; justify-content: center; margin-top: .6rem; }
+  .dots[hidden] { visibility: hidden; }
+  .dots button { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border: 0; border-radius: 15px; background: none; cursor: pointer; }
+  .dots button::before { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--muted); opacity: .6; transition: width .25s, opacity .25s; }
+  .dots button:hover::before { opacity: 1; }
+  .dots [aria-current]::before { width: 26px; background: var(--link); opacity: 1; }
+  .dots button:focus-visible { outline: 2px solid var(--link); outline-offset: -1px; }
+  .chat footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; margin: 0; padding: 1rem 1.75rem; border-top: 1px solid var(--line); font-size: .875rem; }
+  .chat .ai { justify-content: flex-end; margin: 0; gap: .4rem; }
+  .chat .ai > span { padding: .35rem .7rem .35rem .5rem; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+  .grid { display: grid; gap: 1rem; }
+
+  /* What it does: question to answer, left to right */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: .75rem; align-items: center; }
+  .flow .card { text-align: center; height: 100%; padding: 1.25rem .75rem; line-height: 1.35; }
+  .flow .icon.tile { display: block; width: 3rem; height: 3rem; padding: .7rem; margin: .25rem auto; }
+  .flow .ai { min-height: 3.5rem; align-content: center; margin: 0; }
+  .flow .title { margin-top: .8rem; font-size: 1.125rem; }
+  .flow .tally { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .flow .tally .title { color: #fff; }
+  .flow .tally .sub { color: #d5e8e4; }
+  .arrow { color: var(--muted); display: grid; place-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1.5rem 0 0; }
+  .chips li { border: 1px solid var(--line); border-radius: 99px; padding: .2rem .85rem; font-size: .9063rem; color: var(--muted); }
+  .chips .label { border: 0; padding: 0 .25rem 0 0; color: var(--text); font-weight: 650; }
+
+  .who { grid-template-columns: repeat(3, 1fr); }
+  .who li { display: flex; gap: 1rem; align-items: center; }
+  .who .favs { display: flex; gap: .35rem; margin-top: .35rem; }
+
+  /* Ruled like the ledger page in the icon, with its red margin line. */
+  .questions { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; position: relative; }
+  .questions::before { content: ""; position: absolute; inset: 0 auto 0 1.5rem; width: 2px; background: var(--red); }
+  .questions li { padding: .85rem 1.1rem .85rem 2.6rem; font-size: 1rem; }
+  .questions li + li { border-top: 1px solid var(--line); }
+
+  /* Numbered steps, used for Tally and for each app */
+  .steps { counter-reset: step; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 2.25rem; }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: .05rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+  }
+  .strip { grid-template-columns: .85fr 1.6fr 1.35fr .7fr; }
+  .strip > li { padding: 3.25rem 1rem 1rem; }
+  .strip > li::before { left: 1rem; top: 1rem; }
+  kbd {
+    display: inline-block;
+    font: 700 .9375rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    padding: .2rem .55rem;
+    margin: .15rem 0;
+  }
+  .steps { font-size: .9375rem; color: var(--muted); }
+  kbd, .form dd, pre { color: var(--text); }
+  .keys { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+  .next { width: 1rem; height: 1rem; color: var(--muted); stroke-width: 2.25; }
+  .say { display: inline-block; background: var(--teal); color: #fff; border-radius: 12px 12px 12px 3px; padding: .25rem .7rem; }
+  .checks { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .checks p { display: flex; gap: .6rem; align-items: center; margin: 0; font-size: .9063rem; line-height: 1.45; color: var(--muted); }
+  .checks .icon { color: var(--link); }
+  .checks .warn { border: 1px solid var(--yellow); border-radius: 8px; padding: .45rem .8rem; }
+  .checks .ok { padding: .45rem 0; margin-right: .75rem; }
+
+  /* A small copy of a settings form */
+  .form { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; align-items: center; margin: 0; font-size: .9063rem; line-height: 1.4; }
+  .form dt { color: var(--muted); }
+  .form dd { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .25rem .6rem; min-width: 0; }
+
+  .apps { grid-template-columns: repeat(3, 1fr); margin-bottom: 1.25rem; }
+  .apps .card { min-width: 0; }
+  .apps .easiest { border: 2px solid var(--yellow); }
+  .apps h3 { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; font-size: 1.3125rem; }
+  .badge { background: var(--yellow); color: #17302d; font-size: .8125rem; border-radius: 99px; padding: .15rem .65rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .7rem 0 1.1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .tags li, .get { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--line); border-radius: 99px; padding: .1rem .6rem; font-size: .8125rem; line-height: 1.55; }
+  .tags .icon, .get .icon { width: .95rem; height: .95rem; stroke-width: 2.25; color: var(--link); }
+  .get { text-decoration: none; font-weight: 600; font-size: .875rem; white-space: nowrap; }
+  .get:hover { border-color: var(--link); }
+  .apps .steps { display: grid; gap: .8rem; line-height: 1.45; }
+  .apps .form { margin-top: .6rem; }
+  pre { margin: 0; padding: .6rem .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; }
+  details { margin-top: 1rem; font-size: .9375rem; }
+  summary { cursor: pointer; color: var(--link); }
+  summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+
+  .data { grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; }
+  .computer { border: 2px dashed var(--link); border-radius: 12px; padding: .9rem 1rem 1rem; }
+  .computer > p, .outside > p { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-weight: 700; }
+  .pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; align-items: center; text-align: center; line-height: 1.3; }
+  .pair > div:not(.arrow) { background: var(--teal); color: #fff; border-radius: 8px; padding: .9rem .5rem; font-weight: 600; height: 100%; display: grid; place-items: center; }
+  .wire { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem 0; color: var(--muted); font-size: .9375rem; }
+  .outside { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: .9rem 1rem; }
+  .outside > p { justify-content: center; margin: 0; }
+  .ai { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin: 0 0 .5rem; }
+  .ai > span { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; font-weight: 650; line-height: 1; padding: .25rem .55rem .25rem .35rem; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--link); }
+  .outside .ai { margin: .5rem 0 0; }
+  /* App icons sit on white so they stay visible in dark mode. */
+  .fav { border-radius: 22%; background: #fff; flex: none; }
+  .fav.big { display: block; margin: 0 auto .4rem; padding: 2px; }
+  .flow .fav.big { margin: .25rem auto; padding: 4px; }
+  .points { display: grid; gap: 1.5rem; }
+  .points li { display: flex; gap: 1rem; align-items: center; }
+  .data + .note { margin-top: 1.5rem; }
+
+  .links { grid-template-columns: repeat(4, 1fr); }
+  .links a { display: flex; gap: .65rem; align-items: center; height: 100%; padding: .9rem 1rem; text-decoration: none; color: var(--text); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+  .links .icon.tile { width: 2.375rem; height: 2.375rem; padding: .5rem; }
+  .links a:hover { border-color: var(--link); }
+
+  body > footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: .9375rem; }
+
+  @media (max-width: 72rem) { .ring, section::before, section::after { display: none; } }
+  @media (max-width: 56rem) {
+    .strip, .links { grid-template-columns: 1fr 1fr; }
+    .apps, .data { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .brand { font-size: .9688rem; line-height: 1.25; white-space: nowrap; }
+    .github { padding: .35rem; }
+    .github span { display: none; }
+    .rails { padding: 0; border: 0; }
+    section { padding: 3.5rem 1.25rem 3rem; }
+    h2 { margin-bottom: 1.35rem; }
+    section::before, section::after, .nav nav { display: none; }
+    .hero { padding: 1.75rem 1.25rem 1rem; }
+    .chat { margin-top: 2.25rem; }
+    .slide { padding: 1.35rem 1.25rem; gap: 1.25rem; }
+    .chat footer { padding: .9rem 1.25rem; }
+    .flow, .who, .strip { grid-template-columns: 1fr; }
+    .flow { gap: .4rem; }
+    .flow .card { padding: .9rem; }
+    .flow .arrow .icon { transform: rotate(90deg); }
+    .strip > li { padding: 1rem 1rem 1rem 3.4rem; }
+    .strip > li::before { top: 1.05rem; }
+    .links { gap: .6rem; }
+    .links a { padding: .75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><img src="icon.png" width="36" height="36" alt=""> TallyPrime MCP</div>
+    <nav aria-label="Page">
+      <a href="#what">What it does</a>
+      <a href="#install">Set up</a>
+      <a href="#help">Help</a>
+    </nav>
+    <div class="code">
+      <a class="github" aria-label="GitHub" href="https://github.com/smeetsomaiya/tallyprime-mcp-server"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span id="stars">GitHub</span></a>
+      <a class="github" aria-label="npm" href="https://www.npmjs.com/package/tallyprime-mcp-server"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg><span>npm</span></a>
+    </div>
+  </div>
+  <div class="hero">
+    <span class="ring"></span><span class="ring"></span>
+    <div>
+      <p class="pill"><span class="dot" aria-hidden="true"></span>Free and open source</p>
+      <h1>Ask Claude or ChatGPT about your <em>TallyPrime books</em></h1>
+      <p class="lead">Live answers in plain English. No exports, no copy-paste.</p>
+      <div class="actions">
+        <a class="button" id="install-btn" href="#install">Install <span class="count" id="dl" hidden><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg><span></span><span class="sr"> downloads</span></span></a>
+        <a class="button plain" href="https://github.com/smeetsomaiya/tallyprime-mcp-server"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View code<span class="sr"> on GitHub</span></a>
+      </div>
+      <div class="chat">
+        <div class="slides" role="group" aria-label="Example tasks" tabindex="0">
+          <div class="track">
+            <div class="slide">
+              <p class="you">Check this month's GST before I file</p>
+              <p class="reply"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="spin" aria-hidden="true"></span><span class="sr">Looking up GST entries in TallyPrime</span>
+                <span class="doing" aria-hidden="true">
+                  <span style="--at: 0.5s">Looking up GST entries in TallyPrime</span>
+                  <span style="--at: 2.8s">Adding up GST on sales</span>
+                  <span class="last" style="--at: 5.1s">Adding up GST on purchases</span>
+                  <span style="--at: 24.8s">Checking tax rates on bills</span>
+                  <span style="--at: 27.1s">Flagging bills with missing GST</span>
+                  <span class="last" style="--at: 29.4s">Summarising GST to pay</span></span></p>
+            </div>
+            <div class="slide" aria-hidden="true">
+              <p class="you">Find duplicate vendor bills from last quarter</p>
+              <p class="reply"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="spin" aria-hidden="true"></span><span class="sr">Looking up purchase bills in TallyPrime</span>
+                <span class="doing" aria-hidden="true">
+                  <span style="--at: 8.6s">Looking up purchase bills in TallyPrime</span>
+                  <span style="--at: 10.9s">Matching bill numbers</span>
+                  <span class="last" style="--at: 13.2s">Comparing amounts and dates</span>
+                  <span style="--at: 32.9s">Checking GST on each bill</span>
+                  <span style="--at: 35.2s">Flagging likely duplicates</span>
+                  <span class="last" style="--at: 37.5s">Summarising by vendor</span></span></p>
+            </div>
+            <div class="slide" aria-hidden="true">
+              <p class="you">Help me reconcile all part payments from customers</p>
+              <p class="reply"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="spin" aria-hidden="true"></span><span class="sr">Looking up unpaid bills in TallyPrime</span>
+                <span class="doing" aria-hidden="true">
+                  <span style="--at: 16.7s">Looking up unpaid bills in TallyPrime</span>
+                  <span style="--at: 19s">Reconciling receipts with invoices</span>
+                  <span class="last" style="--at: 21.3s">Matching part payments</span>
+                  <span style="--at: 41s">Ageing overdue amounts</span>
+                  <span style="--at: 43.3s">Cross-checking balances</span>
+                  <span class="last" style="--at: 45.6s">Summarising by customer</span></span></p>
+            </div>
+            <!-- Copy of the first, so the loop has no jump -->
+            <div class="slide" aria-hidden="true">
+              <p class="you">Check this month's GST before I file</p>
+              <p class="reply"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="spin" aria-hidden="true"></span></p>
+            </div>
+          </div>
+        </div>
+        <footer><span class="ai"><span><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Claude</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=chatgpt.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">ChatGPT</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=developers.openai.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Codex</span></span></footer>
+      </div>
+      <div class="dots" role="group" aria-label="Choose a task" hidden>
+        <button type="button" aria-label="Task 1 of 3" aria-current="true"></button>
+        <button type="button" aria-label="Task 2 of 3"></button>
+        <button type="button" aria-label="Task 3 of 3"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<svg style="display:none">
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-both" viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 20L20 4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+</svg>
+
+<main class="wrap rails">
+
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="what">TallyPrime MCP is a free add-on that connects your AI app to Tally.</p>
+    <div class="flow">
+      <div class="card"><svg class="icon tile" aria-hidden="true"><use href="#i-ask"/></svg><strong class="title">You ask</strong><span class="sub">In plain English</span></div>
+      <div class="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card"><span class="ai"><span><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Claude</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=chatgpt.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">ChatGPT</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=developers.openai.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Codex</span></span><strong class="title">Your AI app</strong><span class="sub">Looks it up</span></div>
+      <div class="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card tally"><img class="fav big" src="https://www.google.com/s2/favicons?domain=tallysolutions.com&amp;sz=64" width="48" height="48" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><strong class="title">TallyPrime</strong><span class="sub">On your computer</span></div>
+      <div class="arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      <div class="card"><svg class="icon tile" aria-hidden="true"><use href="#i-check"/></svg><strong class="title">You get the answer</strong><span class="sub">Explained for you</span></div>
+    </div>
+    <ul class="chips">
+      <li class="label">Ask about</li>
+      <li>Ledgers</li><li>Vouchers</li><li>Sales</li><li>Unpaid bills</li><li>Stock</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Who it's for</h2>
+    <ul class="grid who">
+      <li class="card"><svg class="icon tile" aria-hidden="true"><use href="#i-calc"/></svg><div><strong class="title">Accountants</strong><span class="sub">Balances and vouchers</span></div></li>
+      <li class="card"><svg class="icon tile" aria-hidden="true"><use href="#i-shop"/></svg><div><strong class="title">Business owners</strong><span class="sub">Sales and unpaid bills</span></div></li>
+      <li class="card"><svg class="icon tile" aria-hidden="true"><use href="#i-book"/></svg><div><strong class="title">TallyPrime users</strong><span class="favs" role="img" aria-label="with Claude, ChatGPT or Codex"><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="20" height="20" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img class="fav" src="https://www.google.com/s2/favicons?domain=chatgpt.com&amp;sz=64" width="20" height="20" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img class="fav" src="https://www.google.com/s2/favicons?domain=developers.openai.com&amp;sz=64" width="20" height="20" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Questions you can ask</h2>
+    <ul class="questions">
+      <li>What is the closing balance of my Sundry Debtors ledger for <span style="white-space:nowrap">FY 2024-25?</span></li>
+      <li>Show me all sales vouchers for April where the amount exceeds ₹1 lakh.</li>
+      <li>Which bills are still outstanding from customers?</li>
+      <li>Which customers have bills overdue by more than 90 days, and how much in total?</li>
+      <li>Which companies are currently loaded in Tally?</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>First, switch on one setting in Tally</h2>
+    <ol class="grid steps strip">
+      <li class="card"><div class="keys"><kbd>F1</kbd><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Settings</kbd></div></li>
+      <li class="card"><div class="keys"><kbd>Connectivity</kbd><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Client/Server configuration</kbd></div></li>
+      <li class="card">
+        <dl class="form">
+          <dt>TallyPrime acts as</dt><dd><strong>Server</strong></dd>
+          <dt>Port</dt><dd><strong>9000</strong></dd>
+        </dl>
+      </li>
+      <li class="card"><div class="keys"><kbd>Enter</kbd> to save</div></li>
+    </ol>
+    <div class="checks">
+      <p class="ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>To check, open <code>http://localhost:9000</code> in your browser. You should see a short message from Tally.</span></p>
+      <p class="warn"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span>Don't use Tally's Educational version. Its date limits can give wrong answers.</span></p>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Set it up in your app</h2>
+    <div class="grid apps">
+
+      <div class="card easiest">
+        <h3><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="22" height="22" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Claude Desktop <span class="badge">Easiest</span></h3>
+        <ul class="tags"><li>Windows</li><li>Mac</li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No Node.js needed</li></ul>
+        <ol class="steps">
+          <li><a class="get" href="https://github.com/smeetsomaiya/tallyprime-mcp-server/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Download for Claude Desktop</a></li>
+          <li><div class="keys">Double-click it <svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Install</kbd></div></li>
+          <li>If Tally is on this computer, leave the settings as they are.</li>
+          <li>New chat: <span class="say">Is Tally running?</span></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3><img class="fav" src="https://www.google.com/s2/favicons?domain=chatgpt.com&amp;sz=64" width="22" height="22" alt="" referrerpolicy="no-referrer" onerror="this.remove()">ChatGPT and Codex</h3>
+        <ul class="tags"><li>Desktop app</li><li>One setup for both</li></ul>
+        <ol class="steps">
+          <li><div class="keys"><a class="get" href="https://nodejs.org/"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Node.js LTS, free</a><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Restart app</kbd></div></li>
+          <li><div class="keys"><kbd>Settings</kbd><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>MCP servers</kbd><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Add server</kbd></div>
+            <dl class="form">
+              <dt>Name</dt><dd><code>tallyprime</code></dd>
+              <dt>Type</dt><dd>STDIO</dd>
+              <dt>Command</dt><dd><code>npx</code></dd>
+              <dt>Arguments</dt><dd><code>-y tallyprime-mcp-server</code></dd>
+            </dl>
+          </li>
+          <li><div class="keys"><kbd>Save</kbd><svg class="icon next" aria-hidden="true"><use href="#i-next"/></svg><kbd>Restart</kbd></div></li>
+          <li><span class="say">Is Tally running?</span></li>
+        </ol>
+        <details>
+          <summary>Windows can't find npx?</summary>
+          <dl class="form">
+            <dt>Command</dt><dd><code>cmd</code></dd>
+            <dt>Arguments</dt><dd><code>/c npx -y tallyprime-mcp-server</code></dd>
+          </dl>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="22" height="22" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Claude Code</h3>
+        <ul class="tags"><li>For developers</li><li>Needs <a href="https://nodejs.org/">Node.js 20+</a></li></ul>
+        <ol class="steps">
+          <li><pre><code>/plugin marketplace add smeetsomaiya/tallyprime-mcp-server</code></pre></li>
+          <li><pre><code>/plugin install tallyprime-mcp-server@smeetsomaiya</code></pre></li>
+        </ol>
+      </div>
+
+    </div>
+    <p class="note">Another computer or app? <a href="https://github.com/smeetsomaiya/tallyprime-mcp-server#installation-guide">Full install guide</a></p>
+  </section>
+
+  <section>
+    <h2>You stay in control of your data</h2>
+    <div class="grid data">
+      <div>
+        <div class="computer">
+          <p><svg class="icon" aria-hidden="true"><use href="#i-pc"/></svg>Your computer</p>
+          <div class="pair">
+            <div><span><img class="fav big" src="https://www.google.com/s2/favicons?domain=tallysolutions.com&amp;sz=64" width="28" height="28" alt="" referrerpolicy="no-referrer" onerror="this.remove()">TallyPrime</span></div>
+            <div class="arrow"><svg class="icon" aria-hidden="true"><use href="#i-both"/></svg></div>
+            <div>TallyPrime MCP</div>
+          </div>
+        </div>
+        <div class="wire"><svg class="icon" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-both"/></svg>your question and Tally's answer</div>
+        <div class="outside"><p>The AI app you use</p><span class="ai"><span><img class="fav" src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Claude</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=chatgpt.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">ChatGPT</span><span><img class="fav" src="https://www.google.com/s2/favicons?domain=developers.openai.com&amp;sz=64" width="16" height="16" alt="" referrerpolicy="no-referrer" onerror="this.remove()">Codex</span></span></div>
+      </div>
+      <ul class="points">
+        <li><svg class="icon tile" aria-hidden="true"><use href="#i-pc"/></svg><div><strong class="title">Runs on your computer</strong><span class="sub">Talks only to TallyPrime</span></div></li>
+        <li><svg class="icon tile" aria-hidden="true"><use href="#i-hide"/></svg><div><strong class="title">No tracking or analytics</strong><span class="sub">In TallyPrime MCP itself</span></div></li>
+        <li><svg class="icon tile" aria-hidden="true"><use href="#i-ask"/></svg><div><strong class="title">Your AI app sees only what you ask about</strong><span class="sub">Your question and Tally's answer</span></div></li>
+        <li><svg class="icon tile" aria-hidden="true"><use href="#i-book"/></svg><div><strong class="title">Read-only</strong><span class="sub">Never changes your entries</span></div></li>
+      </ul>
+    </div>
+    <p class="note">This website uses Google Analytics to count visits. TallyPrime MCP itself doesn't track anything.</p>
+  </section>
+
+  <section id="help">
+    <h2>Links and help</h2>
+    <ul class="grid links">
+      <li><a class="card" href="https://github.com/smeetsomaiya/tallyprime-mcp-server#installation-guide"><svg class="icon tile" aria-hidden="true"><use href="#i-book"/></svg>Install guide</a></li>
+      <li><a class="card" href="https://github.com/smeetsomaiya/tallyprime-mcp-server/issues"><svg class="icon tile" aria-hidden="true"><use href="#i-ask"/></svg>Get help</a></li>
+      <li><a class="card" href="https://github.com/smeetsomaiya/tallyprime-mcp-server"><svg class="icon tile" aria-hidden="true"><use href="#i-code"/></svg>GitHub</a></li>
+      <li><a class="card" href="https://www.npmjs.com/package/tallyprime-mcp-server"><svg class="icon tile" aria-hidden="true"><use href="#i-box"/></svg>npm</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2025-2027 <a href="https://github.com/smeetsomaiya">Smeet Somaiya</a> &middot; Independent open source project &middot; MIT License &middot; Not affiliated with Tally Solutions</div>
+</footer>
+
+<script>
+{
+  // Lifetime downloads of every GitHub Release file, the same total as the README badge.
+  // Below this many, or if the fetch fails, the button just says "Install".
+  const MIN_DOWNLOADS = 100;
+  const dl = document.getElementById('dl');
+  fetch('https://api.github.com/repos/smeetsomaiya/tallyprime-mcp-server/releases?per_page=100')
+    .then(r => r.ok ? r.json() : [])
+    .then(releases => {
+      let n = 0;
+      for (const r of releases) for (const a of r.assets || []) n += a.download_count || 0;
+      if (n >= MIN_DOWNLOADS) {
+        const count = n.toLocaleString('en-IN');
+        dl.querySelector('span').textContent = count;
+        dl.title = count + ' downloads';
+        dl.hidden = false;
+      }
+    })
+    .catch(() => {});
+  // The star count appears once there are at least 10.
+  fetch('https://api.github.com/repos/smeetsomaiya/tallyprime-mcp-server')
+    .then(r => r.ok ? r.json() : {})
+    .then(repo => {
+      if (repo.stargazers_count >= 10) document.getElementById('stars').textContent = repo.stargazers_count.toLocaleString('en-IN') + ' stars';
+    })
+    .catch(() => {});
+  document.getElementById('install-btn').addEventListener('click', () => {
+    if (window.gtag) gtag('event', 'install_click');
+  });
+}
+</script>
+
+<script>
+  // Dots under the example chat: jump to an example and start its steps again
+  (() => {
+    const track = document.querySelector('.track'), dots = document.querySelector('.dots');
+    if (!track.getAnimations) return;
+    const buttons = [...dots.children], slides = [...track.children].slice(0, buttons.length);
+    const each = 8100, lap = each * buttons.length;
+    const clocks = () => track.getAnimations({ subtree: true }).filter(a => ['slide', 'step', 'last'].includes(a.animationName));
+    let now = 0;
+    const show = k => {
+      if (k === now) return;
+      now = k;
+      buttons.forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+      slides.forEach((s, i) => i === k ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true'));
+    };
+    buttons.forEach((b, k) => b.addEventListener('click', () => {
+      const all = clocks(), to = `translateX(-${100 * k}%)`;
+      if (all.length) {
+        const from = getComputedStyle(track).transform;
+        all.forEach(a => { a.currentTime = each * k; });
+        track.animate([{ transform: from }, { transform: to }], { duration: 450, easing: 'ease-in-out' });
+      } else track.style.transform = to; // Reduced motion: no sliding, just switch
+      show(k);
+    }));
+    // Keep the dots in step with the slider; each dot takes over halfway through a slide
+    setInterval(() => {
+      const a = clocks().find(a => a.animationName === 'slide');
+      if (a) show(Math.floor((a.currentTime % lap + 300) / each) % buttons.length);
+    }, 150);
+    dots.hidden = false;
+  })();
+</script>
+</body>
+</html>
